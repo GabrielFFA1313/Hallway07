@@ -1,1 +1,4 @@
-res://scenes/ui/TitleScreen.tscn
+res://scenes/ui/MainMenu.tscn
+res://autoload/GameState.gd
+res://scripts/Hall.gd
+res://scripts/HintsMenu.gd

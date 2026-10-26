@@ -15,8 +15,8 @@ const START_X := 200.0
 const LEFT_DOOR_X := 60.0
 const RIGHT_DOOR_X := 2740.0
 const BUTTON_SIZE := Vector2(170, 150)
-const BOOK_X := 720.0          # where the hint book stands (same place in every hall)
-const BOOK_RANGE := 170.0      # how close the player must be to read it
+const BOOK_X := HALL_WIDTH * 0.5   # where the hint book stands (middle of every hall)
+const BOOK_RANGE := 170.0          # how close the player must be to read it
 
 
 var hall_number: int = 0
@@ -25,6 +25,7 @@ var player: Node2D
 var armed_left := false   # becomes true once the player walked past the middle
 var finished := false
 var bubble: Control   # the text bubble above the book
+var left_door_label: Label   # says SEALED until the player has read the book
 
 
 func _ready() -> void:
@@ -47,10 +48,12 @@ func _process(delta: float) -> void:
 		speed *= SPRINT_MULTIPLIER
 	player.position.x = clampf(player.position.x + dir * speed * delta, LEFT_DOOR_X, RIGHT_DOOR_X)
 
-	bubble.visible = absf(player.position.x - BOOK_X) < BOOK_RANGE
-
-	if player.position.x > HALL_WIDTH * 0.5:
-		armed_left = true   # the left door is sealed until the middle has been passed
+	var near_book := absf(player.position.x - BOOK_X) < BOOK_RANGE
+	bubble.visible = near_book
+	if near_book and not armed_left:
+		armed_left = true   # reading the book unseals the left door
+		if hall_number > 0:
+			left_door_label.text = "BACK"
 
 	if player.position.x >= RIGHT_DOOR_X - 20.0:
 		_decide(false)      # player says: no anomaly
@@ -76,7 +79,7 @@ func _decide(said_anomaly: bool) -> void:
 
 func _build_background() -> void:
 	HallBuilder.add_background(self)
-	_add_door(LEFT_DOOR_X, "BACK")
+	left_door_label = _add_door(LEFT_DOOR_X, "SEALED")
 	_add_door(RIGHT_DOOR_X, "NEXT")
 	var sign_label := Label.new()
 	sign_label.text = "HALL %d" % hall_number
@@ -122,7 +125,7 @@ func _build_book() -> void:
 	bubble = panel
 
 
-func _add_door(x: float, text: String) -> void:
+func _add_door(x: float, text: String) -> Label:
 	var door := ColorRect.new()
 	door.color = Color(0.2, 0.12, 0.08)
 	door.position = Vector2(x - 40.0, FLOOR_Y - 300.0)
@@ -132,6 +135,7 @@ func _add_door(x: float, text: String) -> void:
 	lbl.text = text
 	lbl.position = Vector2(x - 40.0, FLOOR_Y - 340.0)
 	add_child(lbl)
+	return lbl
 
 
 func _build_objects() -> void:
@@ -207,9 +211,12 @@ func _build_hud() -> void:
 
 
 # TouchScreenButton supports several fingers at once (hold RIGHT and RUN together).
+# pos is the top-left corner of the visible button. A TouchScreenButton's touch shape is
+# centered on the node's position, so the node sits at the button's CENTER and the
+# drawing is shifted back by half the size. That way the touch area matches what you see.
 func _add_touch_button(parent: Node, action: String, label_text: String, pos: Vector2) -> void:
 	var btn := TouchScreenButton.new()
-	btn.position = pos
+	btn.position = pos + BUTTON_SIZE / 2.0
 	btn.action = action
 	var shape := RectangleShape2D.new()
 	shape.size = BUTTON_SIZE
@@ -219,11 +226,13 @@ func _add_touch_button(parent: Node, action: String, label_text: String, pos: Ve
 	var bg := ColorRect.new()
 	bg.color = Color(1, 1, 1, 0.18)
 	bg.size = BUTTON_SIZE
+	bg.position = -BUTTON_SIZE / 2.0
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(bg)
 	var lbl := Label.new()
 	lbl.text = label_text
 	lbl.size = BUTTON_SIZE
+	lbl.position = -BUTTON_SIZE / 2.0
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.add_theme_font_size_override("font_size", 56)

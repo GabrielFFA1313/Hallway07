@@ -4,7 +4,7 @@ extends Control
 
 func _ready() -> void:
 	var box := GameState.build_menu(self)
-	box.add_child(GameState.make_label("SPOT THE SHIFT", 72))
+	box.add_child(GameState.make_label("Hallway 07", 72))
 	box.add_child(GameState.make_label("Best hall cleared: %d / %d" % [GameState.best_hall, GameState.TOTAL_HALLS], 28))
 	box.add_child(GameState.make_button("Play Offline", _on_offline))
 	var online := GameState.make_button("Play Online (Phase 5)")

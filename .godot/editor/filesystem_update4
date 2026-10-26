@@ -1,4 +1,3 @@
 res://scenes/ui/MainMenu.tscn
-res://autoload/GameState.gd
+res://scripts/HallBuilder.gd
 res://scripts/Hall.gd
-res://scripts/HintsMenu.gd

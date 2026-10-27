@@ -15,17 +15,15 @@ const START_X := 200.0
 const LEFT_DOOR_X := 60.0
 const RIGHT_DOOR_X := 2740.0
 const BUTTON_SIZE := Vector2(170, 150)
-const BOOK_X := HALL_WIDTH * 0.5   # where the hint book stands (middle of every hall)
-const BOOK_RANGE := 170.0          # how close the player must be to read it
+const BOOK_X := 700.0              # where the hint book stands (near the spawn, same in every hall)
+const BOOK_RANGE := 170.0          # how close the player must be to see its text bubble
 
 
 var hall_number: int = 0
 var anomaly_id: String = ""
 var player: Node2D
-var armed_left := false   # becomes true once the player walked past the middle
 var finished := false
 var bubble: Control   # the text bubble above the book
-var left_door_label: Label   # says SEALED until the player has read the book
 
 
 func _ready() -> void:
@@ -48,16 +46,11 @@ func _process(delta: float) -> void:
 		speed *= SPRINT_MULTIPLIER
 	player.position.x = clampf(player.position.x + dir * speed * delta, LEFT_DOOR_X, RIGHT_DOOR_X)
 
-	var near_book := absf(player.position.x - BOOK_X) < BOOK_RANGE
-	bubble.visible = near_book
-	if near_book and not armed_left:
-		armed_left = true   # reading the book unseals the left door
-		if hall_number > 0:
-			left_door_label.text = "BACK"
+	bubble.visible = absf(player.position.x - BOOK_X) < BOOK_RANGE
 
 	if player.position.x >= RIGHT_DOOR_X - 20.0:
 		_decide(false)      # player says: no anomaly
-	elif armed_left and hall_number > 0 and player.position.x <= LEFT_DOOR_X + 20.0:
+	elif hall_number > 0 and player.position.x <= LEFT_DOOR_X + 20.0:
 		_decide(true)       # player says: anomaly
 
 
@@ -79,7 +72,7 @@ func _decide(said_anomaly: bool) -> void:
 
 func _build_background() -> void:
 	HallBuilder.add_background(self)
-	left_door_label = _add_door(LEFT_DOOR_X, "SEALED")
+	_add_door(LEFT_DOOR_X, "BACK" if hall_number > 0 else "START")
 	_add_door(RIGHT_DOOR_X, "NEXT")
 	var sign_label := Label.new()
 	sign_label.text = "HALL %d" % hall_number
@@ -125,7 +118,7 @@ func _build_book() -> void:
 	bubble = panel
 
 
-func _add_door(x: float, text: String) -> Label:
+func _add_door(x: float, text: String) -> void:
 	var door := ColorRect.new()
 	door.color = Color(0.2, 0.12, 0.08)
 	door.position = Vector2(x - 40.0, FLOOR_Y - 300.0)
@@ -135,7 +128,6 @@ func _add_door(x: float, text: String) -> Label:
 	lbl.text = text
 	lbl.position = Vector2(x - 40.0, FLOOR_Y - 340.0)
 	add_child(lbl)
-	return lbl
 
 
 func _build_objects() -> void:

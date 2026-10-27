@@ -3,13 +3,17 @@ extends Control
 
 
 func _ready() -> void:
+	GameState.mode = "offline"
 	var box := GameState.build_menu(self)
-	box.add_child(GameState.make_label("Hallway 07", 72))
+	box.add_child(GameState.make_label("SPOT THE SHIFT", 72))
 	box.add_child(GameState.make_label("Best hall cleared: %d / %d" % [GameState.best_hall, GameState.TOTAL_HALLS], 28))
+	if Net.pending_error != "":   # an online error sent the player back here: say why, then clear it
+		var err := GameState.make_label(Net.pending_error, 30)
+		err.add_theme_color_override("font_color", Color(0.95, 0.4, 0.4))
+		box.add_child(err)
+		Net.pending_error = ""
 	box.add_child(GameState.make_button("Play Offline", _on_offline))
-	var online := GameState.make_button("Play Online (Phase 5)")
-	online.disabled = true
-	box.add_child(online)
+	box.add_child(GameState.make_button("Play Online", _on_online))
 	box.add_child(GameState.make_button("Hints", _on_hints))
 	box.add_child(GameState.make_button("Reset saved data", _on_reset))
 
@@ -18,6 +22,10 @@ func _on_offline() -> void:
 	GameState.mode = "offline"
 	GameState.start_run()
 	get_tree().change_scene_to_file("res://scenes/halls/Hall.tscn")
+
+
+func _on_online() -> void:
+	get_tree().change_scene_to_file("res://scenes/ui/Lobby.tscn")
 
 
 func _on_hints() -> void:

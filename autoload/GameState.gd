@@ -4,6 +4,7 @@ extends Node
 const SAVE_PATH := "user://save.cfg"   # private folder on the phone
 const TOTAL_HALLS := 7
 const ANOMALY_CHANCE := 0.5            # chance that a hall (1-7) hides an anomaly
+const ONLINE_LOCKOUT := 3.0            # seconds a player is locked out after a wrong call in the online race
 
 # Every anomaly the game can create, with the text shown in hints.
 const ANOMALIES := {
@@ -28,6 +29,8 @@ var last_result: Dictionary = {}      # filled when a run ends
 var last_anomaly_id: String = ""      # used so the same anomaly never appears twice in a row
 var pending_hint: String = ""         # text the book in the hall shows (about the last wrong decision)
 var just_failed: bool = false         # lets the next hall show a short "wrong call" message
+var fail_toast: String = ""           # text of that message
+var lockout_left: float = 0.0         # online race: seconds the player must wait before moving again
 var rng := RandomNumberGenerator.new()
 
 
@@ -44,6 +47,7 @@ func start_run() -> void:
 	last_anomaly_id = ""
 	last_result = {}
 	just_failed = false
+	lockout_left = 0.0
 
 
 func pool_for_hall(hall: int) -> Array:
@@ -69,31 +73,45 @@ func pick_anomaly(hall: int) -> String:
 
 
 # Called when the player made the right decision. Returns true if the game is won.
+# In the online race nothing is saved: online play never changes the offline progress.
 func on_correct(hall: int, anomaly_id: String) -> bool:
-	if anomaly_id != "":
+	var online := mode == "online"
+	if anomaly_id != "" and not online:
 		discover(anomaly_id)
-	best_hall = maxi(best_hall, hall)
+	if not online:
+		best_hall = maxi(best_hall, hall)
 	if hall >= TOTAL_HALLS:
 		last_result = {"won": true, "hall": hall, "hint": ""}
-		save_progress()
+		if not online:
+			save_progress()
 		return true
 	current_hall = hall + 1
-	save_progress()
+	if not online:
+		save_progress()
 	return false
 
 
-# Called when the player made the wrong decision: back to hall 0.
+# Called when the player made the wrong decision.
+# Offline: back to hall 0. Online race: stay in the same hall, locked out for a few seconds.
 # There is no fail screen: the book in the hall shows the hint, so the game keeps going.
 func on_fail(hall: int, anomaly_id: String) -> void:
+	var online := mode == "online"
 	var hint := "There was no anomaly in that hall. You should have gone right."
 	if anomaly_id != "":
-		discover(anomaly_id)
+		if not online:
+			discover(anomaly_id)
 		hint = "You missed it. " + ANOMALIES[anomaly_id]["hint"]
 	pending_hint = "Hall %d: %s" % [hall, hint]
 	last_result = {"won": false, "hall": hall, "hint": hint}
 	just_failed = true
-	current_hall = 0
-	save_progress()
+	if online:
+		lockout_left = ONLINE_LOCKOUT
+		fail_toast = "Wrong call! Locked out for %d seconds. The book may help." % int(ONLINE_LOCKOUT)
+		current_hall = hall
+	else:
+		fail_toast = "Wrong call! Back to the start. The book may help."
+		current_hall = 0
+		save_progress()
 
 
 func discover(anomaly_id: String) -> void:

@@ -6,6 +6,7 @@ const HallBuilder := preload("res://scripts/HallBuilder.gd")
 
 const RESULT_SCENE := "res://scenes/ui/Result.tscn"
 const MENU_SCENE := "res://scenes/ui/MainMenu.tscn"
+const ONLINE_RESULT_SCENE := "res://scenes/ui/OnlineResult.tscn"
 
 const HALL_WIDTH := HallBuilder.HALL_WIDTH
 const FLOOR_Y := HallBuilder.FLOOR_Y
@@ -28,9 +29,14 @@ var hud_goal: Label
 var hud_menu: Button
 var hud_toast: Label
 var hud_buttons := {}   # action name -> TouchScreenButton
+var online := false         # true during the online race
+var lock_left := 0.0        # online race: seconds left of the lockout after a wrong call
+var hud_opp: Label          # "Opponent: Hall n" (online only)
+var hud_lock: Label         # "LOCKED OUT 3" (online only)
 
 
 func _ready() -> void:
+	online = GameState.mode == "online"
 	hall_number = GameState.current_hall
 	anomaly_id = GameState.pick_anomaly(hall_number)
 	if OS.is_debug_build():
@@ -39,18 +45,31 @@ func _ready() -> void:
 	_build_objects()
 	_build_player()
 	_build_hud()
+	if online:
+		lock_left = GameState.lockout_left
+		GameState.lockout_left = 0.0
+		Net.opponent_progress.connect(_on_opponent_progress)
+		Net.race_finished.connect(_on_race_finished)
+		Net.net_error.connect(_on_net_error)
+		Net.send_progress(hall_number)   # tell the other player which hall I am in
 
 
 func _process(delta: float) -> void:
 	if finished:
 		return
+	bubble.visible = absf(player.position.x - BOOK_X) < BOOK_RANGE
+
+	if lock_left > 0.0:   # online race: locked out after a wrong call
+		lock_left -= delta
+		hud_lock.text = "LOCKED OUT  %d" % ceili(lock_left)
+		hud_lock.visible = lock_left > 0.0
+		return
+
 	var dir := Input.get_axis("move_left", "move_right")
 	var speed := WALK_SPEED
 	if Input.is_action_pressed("sprint"):
 		speed *= SPRINT_MULTIPLIER
 	player.position.x = clampf(player.position.x + dir * speed * delta, LEFT_DOOR_X, RIGHT_DOOR_X)
-
-	bubble.visible = absf(player.position.x - BOOK_X) < BOOK_RANGE
 
 	if player.position.x >= RIGHT_DOOR_X - 20.0:
 		_decide(false)      # player says: no anomaly
@@ -64,12 +83,36 @@ func _decide(said_anomaly: bool) -> void:
 	if said_anomaly == has_anomaly:
 		var won := GameState.on_correct(hall_number, anomaly_id)
 		if won:
-			get_tree().change_scene_to_file(RESULT_SCENE)
+			if online:
+				Net.send_finished()   # the host decides who finished first
+				get_tree().change_scene_to_file(ONLINE_RESULT_SCENE)
+			else:
+				get_tree().change_scene_to_file(RESULT_SCENE)
 		else:
 			get_tree().reload_current_scene()   # next hall
 	else:
-		GameState.on_fail(hall_number, anomaly_id)   # back to hall 0, no stop screen
+		# Offline: back to hall 0. Online: same hall again, after a short lockout.
+		GameState.on_fail(hall_number, anomaly_id)
 		get_tree().reload_current_scene()
+
+
+# ---------- online race events ----------
+
+func _on_opponent_progress(hall: int) -> void:
+	hud_opp.text = "Opponent: Hall %d" % hall
+
+
+func _on_race_finished(_i_won: bool) -> void:
+	if not finished and is_inside_tree():   # the other player finished first
+		finished = true
+		get_tree().change_scene_to_file(ONLINE_RESULT_SCENE)
+
+
+func _on_net_error(_message: String) -> void:   # the other phone left or the connection dropped
+	if finished or not is_inside_tree():
+		return
+	finished = true
+	get_tree().change_scene_to_file(MENU_SCENE)   # the main menu shows the message
 
 
 # ---------- building the hall ----------
@@ -195,7 +238,7 @@ func _build_hud() -> void:
 	if GameState.just_failed:   # short message after a wrong call; it never stops the game
 		GameState.just_failed = false
 		hud_toast = Label.new()
-		hud_toast.text = "Wrong call! Back to the start. The book may help."
+		hud_toast.text = GameState.fail_toast
 		hud_toast.add_theme_font_size_override("font_size", 30)
 		hud_toast.add_theme_color_override("font_color", Color(0.9, 0.3, 0.3))
 		hud.add_child(hud_toast)
@@ -203,6 +246,20 @@ func _build_hud() -> void:
 		tw.tween_interval(3.0)
 		tw.tween_property(hud_toast, "modulate:a", 0.0, 1.0)
 		tw.tween_callback(hud_toast.queue_free)
+
+	if online:
+		hud_opp = Label.new()
+		hud_opp.text = "Opponent: Hall %d" % Net.opponent_hall
+		hud_opp.add_theme_font_size_override("font_size", 30)
+		hud_opp.add_theme_color_override("font_color", Color(0.9, 0.8, 0.4))
+		hud.add_child(hud_opp)
+		hud_lock = Label.new()
+		hud_lock.add_theme_font_size_override("font_size", 72)
+		hud_lock.add_theme_color_override("font_color", Color(0.95, 0.3, 0.3))
+		hud_lock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hud_lock.custom_minimum_size = Vector2(700, 100)
+		hud_lock.visible = false
+		hud.add_child(hud_lock)
 
 	_layout_hud()
 	get_viewport().size_changed.connect(_layout_hud)
@@ -220,8 +277,12 @@ func _layout_hud() -> void:
 
 	hud_goal.position = Vector2(left_x, top_y)
 	hud_menu.position = Vector2(right_x - hud_menu.custom_minimum_size.x, top_y)
+	if is_instance_valid(hud_opp):
+		hud_opp.position = Vector2(left_x, top_y + 45.0)
+	if is_instance_valid(hud_lock):
+		hud_lock.position = Vector2(view.x / 2.0 - 350.0, view.y / 2.0 - 90.0)
 	if is_instance_valid(hud_toast):
-		hud_toast.position = Vector2(left_x, top_y + 50.0)
+		hud_toast.position = Vector2(left_x, top_y + 90.0)
 
 	var row_y := bottom_y - BUTTON_SIZE.y
 	_place_touch_button("move_left", Vector2(left_x, row_y))
@@ -284,4 +345,6 @@ func _add_touch_button(parent: Node, action: String, label_text: String) -> Touc
 
 func _on_menu_pressed() -> void:
 	finished = true
+	if online:
+		Net.leave()   # the other player is told that you left
 	get_tree().change_scene_to_file(MENU_SCENE)

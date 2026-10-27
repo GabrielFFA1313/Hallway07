@@ -24,6 +24,10 @@ var anomaly_id: String = ""
 var player: Node2D
 var finished := false
 var bubble: Control   # the text bubble above the book
+var hud_goal: Label
+var hud_menu: Button
+var hud_toast: Label
+var hud_buttons := {}   # action name -> TouchScreenButton
 
 
 func _ready() -> void:
@@ -161,6 +165,8 @@ func _build_player() -> void:
 
 
 # ---------- HUD and touch buttons ----------
+# Phones have different screen shapes. Every HUD element is placed from the edges of the
+# VISIBLE screen (and away from camera notches), and placed again whenever the size changes.
 
 func _build_hud() -> void:
 	var hud := CanvasLayer.new()
@@ -170,45 +176,87 @@ func _build_hud() -> void:
 	var goal_text := "Study the hallway, then walk right."
 	if hall_number > 0:
 		goal_text = "Hall %d of %d: Something changed? Go LEFT. All normal? Go RIGHT." % [hall_number, GameState.TOTAL_HALLS]
-	var goal := Label.new()
-	goal.text = goal_text
-	goal.position = Vector2(30, 20)
-	goal.add_theme_font_size_override("font_size", 30)
-	hud.add_child(goal)
+	hud_goal = Label.new()
+	hud_goal.text = goal_text
+	hud_goal.add_theme_font_size_override("font_size", 30)
+	hud.add_child(hud_goal)
 
-	var menu := Button.new()
-	menu.text = "Menu"
-	menu.position = Vector2(1100, 20)
-	menu.custom_minimum_size = Vector2(150, 70)
-	menu.add_theme_font_size_override("font_size", 32)
-	menu.pressed.connect(_on_menu_pressed)
-	hud.add_child(menu)
+	hud_menu = Button.new()
+	hud_menu.text = "Menu"
+	hud_menu.custom_minimum_size = Vector2(150, 70)
+	hud_menu.add_theme_font_size_override("font_size", 32)
+	hud_menu.pressed.connect(_on_menu_pressed)
+	hud.add_child(hud_menu)
 
-	_add_touch_button(hud, "move_left", "<", Vector2(40, 540))
-	_add_touch_button(hud, "move_right", ">", Vector2(230, 540))
-	_add_touch_button(hud, "sprint", "RUN", Vector2(1070, 540))
+	hud_buttons["move_left"] = _add_touch_button(hud, "move_left", "<")
+	hud_buttons["move_right"] = _add_touch_button(hud, "move_right", ">")
+	hud_buttons["sprint"] = _add_touch_button(hud, "sprint", "RUN")
 
 	if GameState.just_failed:   # short message after a wrong call; it never stops the game
 		GameState.just_failed = false
-		var toast := Label.new()
-		toast.text = "Wrong call! Back to the start. The book may help."
-		toast.position = Vector2(30, 70)
-		toast.add_theme_font_size_override("font_size", 30)
-		toast.add_theme_color_override("font_color", Color(0.9, 0.3, 0.3))
-		hud.add_child(toast)
+		hud_toast = Label.new()
+		hud_toast.text = "Wrong call! Back to the start. The book may help."
+		hud_toast.add_theme_font_size_override("font_size", 30)
+		hud_toast.add_theme_color_override("font_color", Color(0.9, 0.3, 0.3))
+		hud.add_child(hud_toast)
 		var tw := create_tween()
 		tw.tween_interval(3.0)
-		tw.tween_property(toast, "modulate:a", 0.0, 1.0)
-		tw.tween_callback(toast.queue_free)
+		tw.tween_property(hud_toast, "modulate:a", 0.0, 1.0)
+		tw.tween_callback(hud_toast.queue_free)
+
+	_layout_hud()
+	get_viewport().size_changed.connect(_layout_hud)
+
+
+# Puts every HUD element where it belongs for the current screen shape.
+func _layout_hud() -> void:
+	var view := get_viewport().get_visible_rect().size
+	var ins := _safe_insets()
+	var margin := 30.0
+	var left_x := ins.x + margin
+	var right_x := view.x - ins.z - margin
+	var top_y := ins.y + 20.0
+	var bottom_y := view.y - ins.w - margin
+
+	hud_goal.position = Vector2(left_x, top_y)
+	hud_menu.position = Vector2(right_x - hud_menu.custom_minimum_size.x, top_y)
+	if is_instance_valid(hud_toast):
+		hud_toast.position = Vector2(left_x, top_y + 50.0)
+
+	var row_y := bottom_y - BUTTON_SIZE.y
+	_place_touch_button("move_left", Vector2(left_x, row_y))
+	_place_touch_button("move_right", Vector2(left_x + BUTTON_SIZE.x + 20.0, row_y))
+	_place_touch_button("sprint", Vector2(right_x - BUTTON_SIZE.x, row_y))
+
+
+# How far the phone's safe area is inset from each side, in game units: (left, top, right, bottom).
+# It keeps buttons away from camera notches and rounded corners. Zero on a computer.
+func _safe_insets() -> Vector4:
+	if not OS.has_feature("mobile"):
+		return Vector4.ZERO
+	var win := Vector2(DisplayServer.window_get_size())
+	if win.x <= 0.0:
+		return Vector4.ZERO
+	var units_per_pixel := get_viewport().get_visible_rect().size.x / win.x
+	var screen := Vector2(DisplayServer.screen_get_size())
+	var safe := Rect2(DisplayServer.get_display_safe_area())
+	return Vector4(
+		maxf(safe.position.x, 0.0) * units_per_pixel,
+		maxf(safe.position.y, 0.0) * units_per_pixel,
+		maxf(screen.x - safe.end.x, 0.0) * units_per_pixel,
+		maxf(screen.y - safe.end.y, 0.0) * units_per_pixel)
+
+
+# A TouchScreenButton's touch shape is centered on the node, so the node sits at the button's
+# CENTER and the drawing is shifted back by half the size (touch area = what you see).
+func _place_touch_button(action: String, top_left: Vector2) -> void:
+	var btn: TouchScreenButton = hud_buttons[action]
+	btn.position = top_left + BUTTON_SIZE / 2.0
 
 
 # TouchScreenButton supports several fingers at once (hold RIGHT and RUN together).
-# pos is the top-left corner of the visible button. A TouchScreenButton's touch shape is
-# centered on the node's position, so the node sits at the button's CENTER and the
-# drawing is shifted back by half the size. That way the touch area matches what you see.
-func _add_touch_button(parent: Node, action: String, label_text: String, pos: Vector2) -> void:
+func _add_touch_button(parent: Node, action: String, label_text: String) -> TouchScreenButton:
 	var btn := TouchScreenButton.new()
-	btn.position = pos + BUTTON_SIZE / 2.0
 	btn.action = action
 	var shape := RectangleShape2D.new()
 	shape.size = BUTTON_SIZE
@@ -231,6 +279,7 @@ func _add_touch_button(parent: Node, action: String, label_text: String, pos: Ve
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(lbl)
 	parent.add_child(btn)
+	return btn
 
 
 func _on_menu_pressed() -> void:

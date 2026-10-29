@@ -8,6 +8,8 @@ signal connected_to_host                # guest only: the connection worked
 signal opponent_progress(hall: int)     # the other player is now in this hall
 signal race_finished(i_won: bool)       # the host announced the winner
 signal net_error(message: String)       # something went wrong: show it and go back
+signal ready_changed                    # either player pressed Ready or Cancel
+signal countdown_changed(seconds: int)  # 3, 2, 1 while the race is starting; -1 = cancelled
 
 const PORT := 7777
 const MAX_CLIENTS := 1                  # 1 guest + the host = 2 players
@@ -18,6 +20,10 @@ var opponent_hall: int = 0
 var race_result: Dictionary = {}        # {} until the host announces the winner, then {"won": bool}
 var pending_error: String = ""          # the main menu shows this after an error sent the player back
 var _winner_id: int = 0
+var my_ready := false                   # lobby: I pressed Ready
+var opponent_ready := false             # lobby: the other player pressed Ready
+var _counting := false                  # host: the countdown is running
+var _count_token: int = 0               # host: lets a cancelled countdown stop itself
 var _join_attempt: int = 0
 var _session: int = 0                   # changes every time leave() runs; stops a second error from repeating
 
@@ -68,6 +74,10 @@ func leave() -> void:
 	opponent_hall = 0
 	race_result = {}
 	_winner_id = 0
+	my_ready = false
+	opponent_ready = false
+	_counting = false
+	_count_token += 1
 	GameState.mode = "offline"
 
 
@@ -154,10 +164,54 @@ func guess_host_ip() -> String:
 
 # ---------- the race (the host is in charge) ----------
 
-# Host only: both phones start the race together.
-func begin_race() -> void:
-	if multiplayer.is_server() and state == "connected":
-		start_race.rpc()
+# ---------- ready check and countdown (the host is in charge) ----------
+
+# Press Ready (true) or Cancel (false) in the lobby. Both players must be ready to start.
+func set_ready(value: bool) -> void:
+	if state != "connected":
+		return
+	my_ready = value
+	_receive_ready.rpc(value)
+	ready_changed.emit()
+	_check_all_ready()
+
+
+@rpc("any_peer", "reliable")
+func _receive_ready(value: bool) -> void:
+	opponent_ready = value
+	ready_changed.emit()
+	_check_all_ready()
+
+
+# Host only: start the countdown when both are ready, cancel it if someone backs out.
+func _check_all_ready() -> void:
+	if not multiplayer.is_server() or state != "connected":
+		return
+	var both := my_ready and opponent_ready
+	if both and not _counting:
+		_run_countdown()
+	elif not both and _counting:
+		_counting = false
+		_count_token += 1
+		countdown_tick.rpc(-1)
+
+
+func _run_countdown() -> void:
+	_counting = true
+	_count_token += 1
+	var token := _count_token
+	for n in [3, 2, 1]:
+		countdown_tick.rpc(n)
+		await get_tree().create_timer(1.0).timeout
+		if token != _count_token or state != "connected":
+			return   # cancelled or disconnected
+	_counting = false
+	start_race.rpc()   # both phones start together
+
+
+@rpc("authority", "call_local", "reliable")
+func countdown_tick(seconds: int) -> void:
+	countdown_changed.emit(seconds)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -166,6 +220,9 @@ func start_race() -> void:
 	race_result = {}
 	_winner_id = 0
 	opponent_hall = 0
+	my_ready = false
+	opponent_ready = false
+	_counting = false
 	GameState.mode = "online"
 	GameState.start_run()
 	get_tree().change_scene_to_file("res://scenes/halls/Hall.tscn")

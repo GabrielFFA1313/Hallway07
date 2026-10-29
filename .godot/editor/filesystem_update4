@@ -1,0 +1,5 @@
+res://scenes/ui/MainMenu.tscn
+res://scripts/Lobby.gd
+res://autoload/Net.gd
+res://autoload/GameState.gd
+res://scripts/MainMenu.gd

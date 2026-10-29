@@ -3,7 +3,8 @@ extends Node
 
 const SAVE_PATH := "user://save.cfg"   # private folder on the phone
 const TOTAL_HALLS := 7
-const ANOMALY_CHANCE := 0.5            # chance that a hall (1-7) hides an anomaly
+const ANOMALY_CHANCE := 0.65           # chance that a hall (1-7) hides an anomaly (0.5 = coin flip)
+const MAX_NORMAL_IN_A_ROW := 2         # after this many normal halls in a row, the next one gets an anomaly
 const ONLINE_LOCKOUT := 3.0            # seconds a player is locked out after a wrong call in the online race
 
 # Every anomaly the game can create, with the text shown in hints.
@@ -27,6 +28,7 @@ var discovered: Array = []            # anomaly ids the player has discovered (s
 var sound_on: bool = true             # saved
 var last_result: Dictionary = {}      # filled when a run ends
 var last_anomaly_id: String = ""      # used so the same anomaly never appears twice in a row
+var normal_streak: int = 0            # how many normal halls (no anomaly) in a row so far
 var pending_hint: String = ""         # text the book in the hall shows (about the last wrong decision)
 var just_failed: bool = false         # lets the next hall show a short "wrong call" message
 var fail_toast: String = ""           # text of that message
@@ -45,6 +47,7 @@ func _ready() -> void:
 func start_run() -> void:
 	current_hall = 0
 	last_anomaly_id = ""
+	normal_streak = 0
 	last_result = {}
 	just_failed = false
 	lockout_left = 0.0
@@ -62,8 +65,13 @@ func pool_for_hall(hall: int) -> Array:
 
 # Returns the anomaly id for this hall, or "" if the hall is normal.
 func pick_anomaly(hall: int) -> String:
-	if hall <= 0 or rng.randf() >= ANOMALY_CHANCE:
+	if hall <= 0:
 		return ""
+	var make_one := rng.randf() < ANOMALY_CHANCE or normal_streak >= MAX_NORMAL_IN_A_ROW
+	if not make_one:
+		normal_streak += 1
+		return ""
+	normal_streak = 0
 	var pool: Array = pool_for_hall(hall).duplicate()
 	if pool.size() > 1:
 		pool.erase(last_anomaly_id)
@@ -111,6 +119,7 @@ func on_fail(hall: int, anomaly_id: String) -> void:
 	else:
 		fail_toast = "Wrong call! Back to the start. The book may help."
 		current_hall = 0
+		normal_streak = 0
 		save_progress()
 
 

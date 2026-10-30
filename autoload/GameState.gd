@@ -5,7 +5,6 @@ const SAVE_PATH := "user://save.cfg"   # private folder on the phone
 const TOTAL_HALLS := 7
 const ANOMALY_CHANCE := 0.65           # chance that a hall (1-7) hides an anomaly (0.5 = coin flip)
 const MAX_NORMAL_IN_A_ROW := 2         # after this many normal halls in a row, the next one gets an anomaly
-const ONLINE_LOCKOUT := 3.0            # seconds a player is locked out after a wrong call in the online race
 
 # Every anomaly the game can create, with the text shown in hints.
 const ANOMALIES := {
@@ -32,7 +31,6 @@ var normal_streak: int = 0            # how many normal halls (no anomaly) in a 
 var pending_hint: String = ""         # text the book in the hall shows (about the last wrong decision)
 var just_failed: bool = false         # lets the next hall show a short "wrong call" message
 var fail_toast: String = ""           # text of that message
-var lockout_left: float = 0.0         # online race: seconds the player must wait before moving again
 var rng := RandomNumberGenerator.new()
 
 
@@ -50,7 +48,6 @@ func start_run() -> void:
 	normal_streak = 0
 	last_result = {}
 	just_failed = false
-	lockout_left = 0.0
 
 
 func pool_for_hall(hall: int) -> Array:
@@ -99,9 +96,9 @@ func on_correct(hall: int, anomaly_id: String) -> bool:
 	return false
 
 
-# Called when the player made the wrong decision.
-# Offline: back to hall 0. Online race: stay in the same hall, locked out for a few seconds.
+# Called when the player made the wrong decision: back to hall 0, offline and in the online race.
 # There is no fail screen: the book in the hall shows the hint, so the game keeps going.
+# In the online race nothing is saved and no hint is unlocked.
 func on_fail(hall: int, anomaly_id: String) -> void:
 	var online := mode == "online"
 	var hint := "There was no anomaly in that hall. You should have gone right."
@@ -112,14 +109,10 @@ func on_fail(hall: int, anomaly_id: String) -> void:
 	pending_hint = "Hall %d: %s" % [hall, hint]
 	last_result = {"won": false, "hall": hall, "hint": hint}
 	just_failed = true
-	if online:
-		lockout_left = ONLINE_LOCKOUT
-		fail_toast = "Wrong call! Locked out for %d seconds. The book may help." % int(ONLINE_LOCKOUT)
-		current_hall = hall
-	else:
-		fail_toast = "Wrong call! Back to the start. The book may help."
-		current_hall = 0
-		normal_streak = 0
+	fail_toast = "Wrong call! Back to the start. The book may help."
+	current_hall = 0
+	normal_streak = 0
+	if not online:
 		save_progress()
 
 

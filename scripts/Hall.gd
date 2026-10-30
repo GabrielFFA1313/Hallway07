@@ -30,9 +30,7 @@ var hud_menu: Button
 var hud_toast: Label
 var hud_buttons := {}   # action name -> TouchScreenButton
 var online := false         # true during the online race
-var lock_left := 0.0        # online race: seconds left of the lockout after a wrong call
 var hud_opp: Label          # "Opponent: Hall n" (online only)
-var hud_lock: Label         # "LOCKED OUT 3" (online only)
 
 
 func _ready() -> void:
@@ -46,8 +44,6 @@ func _ready() -> void:
 	_build_player()
 	_build_hud()
 	if online:
-		lock_left = GameState.lockout_left
-		GameState.lockout_left = 0.0
 		Net.opponent_progress.connect(_on_opponent_progress)
 		Net.race_finished.connect(_on_race_finished)
 		Net.net_error.connect(_on_net_error)
@@ -58,12 +54,6 @@ func _process(delta: float) -> void:
 	if finished:
 		return
 	bubble.visible = absf(player.position.x - BOOK_X) < BOOK_RANGE
-
-	if lock_left > 0.0:   # online race: locked out after a wrong call
-		lock_left -= delta
-		hud_lock.text = "LOCKED OUT  %d" % ceili(lock_left)
-		hud_lock.visible = lock_left > 0.0
-		return
 
 	var dir := Input.get_axis("move_left", "move_right")
 	var speed := WALK_SPEED
@@ -91,7 +81,7 @@ func _decide(said_anomaly: bool) -> void:
 		else:
 			get_tree().reload_current_scene()   # next hall
 	else:
-		# Offline: back to hall 0. Online: same hall again, after a short lockout.
+		# Wrong call: back to hall 0 (offline and in the online race).
 		GameState.on_fail(hall_number, anomaly_id)
 		get_tree().reload_current_scene()
 
@@ -253,13 +243,6 @@ func _build_hud() -> void:
 		hud_opp.add_theme_font_size_override("font_size", 30)
 		hud_opp.add_theme_color_override("font_color", Color(0.9, 0.8, 0.4))
 		hud.add_child(hud_opp)
-		hud_lock = Label.new()
-		hud_lock.add_theme_font_size_override("font_size", 72)
-		hud_lock.add_theme_color_override("font_color", Color(0.95, 0.3, 0.3))
-		hud_lock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		hud_lock.custom_minimum_size = Vector2(700, 100)
-		hud_lock.visible = false
-		hud.add_child(hud_lock)
 
 	_layout_hud()
 	get_viewport().size_changed.connect(_layout_hud)
@@ -279,8 +262,6 @@ func _layout_hud() -> void:
 	hud_menu.position = Vector2(right_x - hud_menu.custom_minimum_size.x, top_y)
 	if is_instance_valid(hud_opp):
 		hud_opp.position = Vector2(left_x, top_y + 45.0)
-	if is_instance_valid(hud_lock):
-		hud_lock.position = Vector2(view.x / 2.0 - 350.0, view.y / 2.0 - 90.0)
 	if is_instance_valid(hud_toast):
 		hud_toast.position = Vector2(left_x, top_y + 90.0)
 

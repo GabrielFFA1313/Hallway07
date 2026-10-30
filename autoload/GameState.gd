@@ -3,7 +3,7 @@ extends Node
 
 const SAVE_PATH := "user://save.cfg"   # private folder on the phone
 const TOTAL_HALLS := 7
-const ANOMALY_CHANCE := 0.65           # chance that a hall (1-7) hides an anomaly (0.5 = coin flip)
+const ANOMALY_CHANCE := 0.6          # chance that a hall (1-7) 
 const MAX_NORMAL_IN_A_ROW := 2         # after this many normal halls in a row, the next one gets an anomaly
 
 # Every anomaly the game can create, with the text shown in hints.

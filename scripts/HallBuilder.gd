@@ -3,7 +3,7 @@ extends RefCounted
 ## HintsMenu.gd (to draw the small preview pictures), so both always look the same.
 ## When you replace the placeholder rectangles with sprites, the previews update automatically.
 
-const HALL_WIDTH := 2800.0
+const HALL_WIDTH := 3400
 const FLOOR_Y := 560.0
 const WALL_COLOR := Color(0.11, 0.11, 0.14)
 const FLOOR_COLOR := Color(0.06, 0.06, 0.08)
@@ -17,6 +17,10 @@ const LAYOUT := [
 	{"name": "lamp", "x": 1750.0, "y": 300.0, "w": 40.0, "h": 260.0, "color": Color(0.9, 0.55, 0.15)},
 	{"name": "frame", "x": 2100.0, "y": 180.0, "w": 170.0, "h": 130.0, "color": Color(0.5, 0.3, 0.15)},
 	{"name": "plant", "x": 2450.0, "y": 440.0, "w": 80.0, "h": 120.0, "color": Color(0.15, 0.5, 0.2)},
+	{"name": "painting", "x": 2650.0, "y": 170.0, "w": 150.0, "h": 190.0, "color": Color(0.3, 0.45, 0.35)},
+	{"name": "vase", "x": 2850.0, "y": 450.0, "w": 70.0, "h": 110.0, "color": Color(0.55, 0.4, 0.6)},
+	{"name": "shelf", "x": 3000.0, "y": 250.0, "w": 220.0, "h": 40.0, "color": Color(0.4, 0.28, 0.18)},
+	{"name": "sconce", "x": 3200.0, "y": 350.0, "w": 40.0, "h": 90.0, "color": Color(0.85, 0.6, 0.2)},
 ]
 
 # Which object each anomaly is shown on in the Hints menu pictures.

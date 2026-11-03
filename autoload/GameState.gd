@@ -8,6 +8,8 @@ const MAX_NORMAL_IN_A_ROW := 2         # after this many normal halls in a row, 
 
 # Every anomaly the game can create, with the text shown in hints.
 const ANOMALIES := {
+	"poster_mirror": {"name": "Mirrored Poster", "hint": "The poster changed position.", "object": "poster", "texture": "poster_mirror", "tier": 3},
+	"poster_red": {"name": "Torn Blood", "hint": "The poster has a different background.", "object": "poster", "texture": "poster_red", "tier": 1},
 	"missing": {"name": "Missing object", "hint": "Something that was in the hallway had vanished."},
 	"recolor_strong": {"name": "Strong color change", "hint": "An object had turned a completely different color."},
 	"extra_object": {"name": "Extra object", "hint": "There was one more object than before."},
@@ -50,14 +52,32 @@ func start_run() -> void:
 	just_failed = false
 
 
-func pool_for_hall(hall: int) -> Array:
+func tier_for_hall(hall: int) -> int:
 	if hall <= 2:
-		return ["missing", "recolor_strong"]
+		return 1
 	elif hall <= 4:
-		return ["extra_object", "moved_clear", "resized"]
+		return 2
 	elif hall <= 6:
-		return ["color_shift_small", "position_shift_small", "tilt"]
-	return ["hue_tiny", "detail_change"]
+		return 3
+	return 4
+
+
+func pool_for_hall(hall: int) -> Array:
+	var tier := tier_for_hall(hall)
+	var pool: Array = []
+	match tier:
+		1:
+			pool = ["missing", "recolor_strong"]
+		2:
+			pool = ["extra_object", "moved_clear", "resized"]
+		3:
+			pool = ["color_shift_small", "position_shift_small", "tilt"]
+		_:
+			pool = ["hue_tiny", "detail_change"]
+	for id in ANOMALIES:   # add every art anomaly that belongs to this tier
+		if ANOMALIES[id].get("tier", 0) == tier:
+			pool.append(id)
+	return pool
 
 
 # Returns the anomaly id for this hall, or "" if the hall is normal.
@@ -72,10 +92,22 @@ func pick_anomaly(hall: int) -> String:
 	var pool: Array = pool_for_hall(hall).duplicate()
 	if pool.size() > 1:
 		pool.erase(last_anomaly_id)
-	var id: String = pool[rng.randi() % pool.size()]
+	# Anomalies the player has not discovered yet are 3 times more likely.
+	var total := 0.0
+	var weights: Array = []
+	for p in pool:
+		var w := 1.0 if discovered.has(p) else 3.0
+		weights.append(w)
+		total += w
+	var roll := rng.randf() * total
+	var id: String = pool[0]
+	for i in pool.size():
+		roll -= weights[i]
+		if roll <= 0.0:
+			id = pool[i]
+			break
 	last_anomaly_id = id
 	return id
-
 
 # Called when the player made the right decision. Returns true if the game is won.
 # In the online race nothing is saved: online play never changes the offline progress.

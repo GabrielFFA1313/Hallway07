@@ -83,6 +83,7 @@ static func make_object(def: Dictionary) -> ColorRect:
 	detail.position = obj.size * 0.3
 	detail.size = obj.size * 0.25
 	obj.add_child(detail)
+	set_art(obj, def["name"])
 	return obj
 
 
@@ -112,6 +113,10 @@ static func apply_anomaly(parent: Node, id: String, obj: ColorRect, def: Diction
 		"detail_change":
 			var d: ColorRect = obj.get_node("Detail")
 			d.position += Vector2(12, 8)
+		_:
+			var info: Dictionary = GameState.ANOMALIES.get(id, {})
+			if not set_art(obj, info.get("texture", "")):
+				obj.color = shift_hue(obj.color, 0.3)   # placeholder until the art exists
 
 
 static func shift_hue(c: Color, amount: float) -> Color:
@@ -131,7 +136,7 @@ static func build_preview(anomaly_id: String, changed: bool, view_size: Vector2)
 	vp.add_child(world)
 	add_background(world)
 
-	var target_name: String = PREVIEW_TARGET.get(anomaly_id, "poster")
+	var target_name: String = GameState.ANOMALIES.get(anomaly_id, {}).get("object", PREVIEW_TARGET.get(anomaly_id, "poster"))
 	var target := 0
 	for i in LAYOUT.size():
 		if LAYOUT[i]["name"] == target_name:
@@ -146,3 +151,20 @@ static func build_preview(anomaly_id: String, changed: bool, view_size: Vector2)
 	world.scale = Vector2(zoom, zoom)
 	world.position = view_size / 2.0 - center * zoom
 	return container
+
+static func set_art(obj: ColorRect, tex_name: String) -> bool:
+	var path := "res://assets/art/objects/%s.png" % tex_name
+	if not ResourceLoader.exists(path):
+		return false   # no art yet, keep the placeholder rectangle
+	var art: TextureRect = obj.get_node_or_null("Art")
+	if art == null:
+		art = TextureRect.new()
+		art.name = "Art"
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_SCALE
+		art.size = obj.size
+		obj.add_child(art)
+	art.texture = load(path)
+	obj.color = Color(0, 0, 0, 0)
+	obj.get_node("Detail").visible = false
+	return true

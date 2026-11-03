@@ -170,7 +170,13 @@ func _add_door(x: float, text: String) -> void:
 func _build_objects() -> void:
 	var target := -1
 	if anomaly_id != "":
-		target = GameState.rng.randi() % HallBuilder.LAYOUT.size()
+		var wanted: String = GameState.ANOMALIES[anomaly_id].get("object", "")
+		if wanted != "":
+			for i in HallBuilder.LAYOUT.size():
+				if HallBuilder.LAYOUT[i]["name"] == wanted:
+					target = i
+		else:
+			target = GameState.rng.randi() % HallBuilder.LAYOUT.size()
 	HallBuilder.add_objects(self, anomaly_id, target, _random_sign())
 
 

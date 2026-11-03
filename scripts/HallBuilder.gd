@@ -39,16 +39,25 @@ const PREVIEW_TARGET := {
 
 
 static func add_background(parent: Node) -> void:
-	var wall := ColorRect.new()
-	wall.color = WALL_COLOR
+	var wall := TextureRect.new()
+	wall.texture = load("res://assets/art/wall_tile.png")
+	wall.stretch_mode = TextureRect.STRETCH_TILE
+	wall.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	wall.size = Vector2(HALL_WIDTH, FLOOR_Y)
 	parent.add_child(wall)
-	var floor_rect := ColorRect.new()
-	floor_rect.color = FLOOR_COLOR
+	var floor_rect := TextureRect.new()
+	floor_rect.texture = load("res://assets/art/floor_tile.png")
+	floor_rect.stretch_mode = TextureRect.STRETCH_TILE
+	floor_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	floor_rect.position = Vector2(0, FLOOR_Y)
 	floor_rect.size = Vector2(HALL_WIDTH, 720.0 - FLOOR_Y)
 	parent.add_child(floor_rect)
-
+	var ceiling := TextureRect.new()
+	ceiling.texture = load("res://assets/art/ceiling_tile.png")
+	ceiling.stretch_mode = TextureRect.STRETCH_TILE
+	ceiling.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ceiling.size = Vector2(HALL_WIDTH, 80.0)
+	parent.add_child(ceiling)
 
 # Adds every object of the normal hallway. If anomaly_id is not "", it is applied to the
 # object at index target_index. sign (+1 or -1) is the direction used by the moving anomalies.

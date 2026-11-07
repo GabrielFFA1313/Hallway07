@@ -115,9 +115,9 @@ static func apply_anomaly(parent: Node, id: String, obj: ColorRect, def: Diction
 			d.position += Vector2(12, 8)
 		_:
 			var info: Dictionary = GameState.ANOMALIES.get(id, {})
-			if not set_art(obj, info.get("texture", "")):
-				obj.color = shift_hue(obj.color, 0.3)   # placeholder until the art exists
-
+			var tex_name: String = info.get("texture", "")
+			if not set_art(obj, tex_name):
+				push_warning("Missing art for anomaly '%s': res://assets/art/objects/%s.png" % [id, tex_name])
 
 static func shift_hue(c: Color, amount: float) -> Color:
 	return Color.from_hsv(fposmod(c.h + amount, 1.0), c.s, c.v)
@@ -152,10 +152,15 @@ static func build_preview(anomaly_id: String, changed: bool, view_size: Vector2)
 	world.position = view_size / 2.0 - center * zoom
 	return container
 
-static func set_art(obj: ColorRect, tex_name: String) -> bool:
+static func set_art(obj: ColorRect, tex_name: String, verbose := false) -> bool:
+	if tex_name == "":
+		return false
 	var path := "res://assets/art/objects/%s.png" % tex_name
 	if not ResourceLoader.exists(path):
-		return false   # no art yet, keep the placeholder rectangle
+		if verbose:
+			print("ART NOT FOUND: ", path)
+			print("files in that folder: ", DirAccess.get_files_at("res://assets/art/objects/"))
+		return false
 	var art: TextureRect = obj.get_node_or_null("Art")
 	if art == null:
 		art = TextureRect.new()

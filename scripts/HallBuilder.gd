@@ -11,7 +11,7 @@ const FLOOR_COLOR := Color(0.06, 0.06, 0.08)
 # The normal hallway. Hall 0 shows exactly this; other halls change at most one thing.
 const LAYOUT := [
 	{"name": "poster", "x": 450.0, "y": 180.0, "w": 140.0, "h": 200.0, "color": Color(0.6, 0.15, 0.15)},
-	{"name": "window", "x": 900.0, "y": 140.0, "w": 200.0, "h": 220.0, "color": Color(0.2, 0.35, 0.6)},
+	{"name": "window", "x": 900.0, "y": 200.0, "w": 200.0, "h": 220.0, "color": Color(0.2, 0.35, 0.6)},
 	{"name": "rug", "x": 1150.0, "y": 540.0, "w": 400.0, "h": 20.0, "color": Color(0.45, 0.2, 0.5)},
 	{"name": "clock", "x": 1350.0, "y": 130.0, "w": 90.0, "h": 90.0, "color": Color(0.8, 0.7, 0.2)},
 	{"name": "lamp", "x": 1750.0, "y": 300.0, "w": 40.0, "h": 260.0, "color": Color(0.9, 0.55, 0.15)},

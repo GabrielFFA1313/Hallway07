@@ -5,7 +5,7 @@ const SAVE_PATH := "user://save.cfg"   # private folder on the phone
 const TOTAL_HALLS := 7
 const ANOMALY_CHANCE := 0.6         # chance that a hall (1-7) 
 const MAX_NORMAL_IN_A_ROW := 2         # after this many normal halls in a row, the next one gets an anomaly
-const DEBUG_FORCE := ""
+const DEBUG_FORCE := "rug_bloodprints"
 
 # Every anomaly the game can create, with the text shown in hints.
 const ANOMALIES := {
@@ -13,6 +13,12 @@ const ANOMALIES := {
 	"poster_red": {"name": "Torn Blood", "hint": "The poster has a different background.", "object": "poster", "texture": "poster_red", "tier": 1},
 	"window_people": {"name": "Figure outside", "hint": "Someone was standing outside the window.", "object": "window", "texture": "window_people", "tier": 1},
 	"window_red": {"name": "Wrong moon", "hint": "The moon outside looked different.", "object": "window", "texture": "window_red", "tier": 3},
+	"clock_666": {"name": "666", "hint": "The Clock became a bit sinister", "object": "clock", "texture": "clock_666", "tier": 3},
+	"clock_figure": {"name": "Blood Clock", "hint": "There someone in the clock", "object": "clock", "texture": "clock_figure", "tier": 2},
+	"frame_grayflowers": {"name": "Dead Flowers", "hint": "All of the flowers have withered away on the hills", "object": "frame", "texture": "frame_grayflowers", "tier": 4},
+	"frame_ritual": {"name": "Hill Ritual", "hint": "There is a ritual happening on a hill", "object": "frame", "texture": "frame_ritual", "tier": 3},
+	"rug_solidcolor": {"name": "Rug", "hint": "The rug became only one color", "object": "rug", "texture": "rug_solidcolor", "tier": 1},
+	"rug_bloodprints": {"name": "Bloodprints", "hint": "Did you not notice the prints that you walked by?", "object": "rug", "texture": "rug_bloodyprints", "tier": 2},
 	"missing": {"name": "Missing object", "hint": "Something that was in the hallway had vanished."},
 	"recolor_strong": {"name": "Strong color change", "hint": "An object had turned a completely different color."},
 	"extra_object": {"name": "Extra object", "hint": "There was one more object than before."},
@@ -22,7 +28,6 @@ const ANOMALIES := {
 	"position_shift_small": {"name": "Nudged object", "hint": "An object had shifted just a little."},
 	"tilt": {"name": "Tilted object", "hint": "An object was hanging at a slight angle."},
 	"hue_tiny": {"name": "Tiny color change", "hint": "An object's color had changed almost unnoticeably."},
-	"detail_change": {"name": "Changed detail", "hint": "A small detail on an object was different."},
 }
 
 var mode: String = "offline"          # "offline" or "online" (online comes in Phase 5)

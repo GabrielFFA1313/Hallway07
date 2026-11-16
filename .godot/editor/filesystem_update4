@@ -1,0 +1,3 @@
+res://scripts/HallBuilder.gd
+res://scenes/ui/MainMenu.tscn
+res://autoload/GameState.gd

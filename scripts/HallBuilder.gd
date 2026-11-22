@@ -14,20 +14,18 @@ const LAYOUT := [
 	{"name": "window", "x": 900.0, "y": 200.0, "w": 200.0, "h": 220.0, "color": Color(0.2, 0.35, 0.6)},
 	{"name": "rug", "x": 1150.0, "y": 540.0, "w": 400.0, "h": 20.0, "color": Color(0.45, 0.2, 0.5)},
 	{"name": "clock", "x": 1350.0, "y": 130.0, "w": 90.0, "h": 90.0, "color": Color(0.8, 0.7, 0.2)},
-	{"name": "lamp", "x": 1750.0, "y": 300.0, "w": 40.0, "h": 260.0, "color": Color(0.902, 0.549, 1.0, 1.0)},
-	{"name": "frame", "x": 2100.0, "y": 180.0, "w": 170.0, "h": 130.0, "color": Color(0.5, 0.3, 0.15)},
-	{"name": "plant", "x": 2450.0, "y": 440.0, "w": 80.0, "h": 120.0, "color": Color(0.15, 0.5, 0.2)},
-	{"name": "painting", "x": 2650.0, "y": 170.0, "w": 150.0, "h": 190.0, "color": Color(0.3, 0.45, 0.35)},
-	{"name": "vase", "x": 2850.0, "y": 450.0, "w": 70.0, "h": 110.0, "color": Color(0.55, 0.4, 0.6)},
-	{"name": "shelf", "x": 3000.0, "y": 250.0, "w": 220.0, "h": 40.0, "color": Color(0.4, 0.28, 0.18)},
-	{"name": "sconce", "x": 3200.0, "y": 350.0, "w": 40.0, "h": 90.0, "color": Color(0.85, 0.6, 0.2)},
+	{"name": "frame", "x": 1700.0, "y": 180.0, "w": 170.0, "h": 130.0, "color": Color(0.5, 0.3, 0.15)},
+	{"name": "plant", "x": 2150.0, "y": 440.0, "w": 80.0, "h": 120.0, "color": Color(0.15, 0.5, 0.2)},
+	{"name": "painting", "x": 2450.0, "y": 170.0, "w": 150.0, "h": 190.0, "color": Color(0.3, 0.45, 0.35)},
+	{"name": "vase", "x": 2750.0, "y": 450.0, "w": 70.0, "h": 110.0, "color": Color(0.55, 0.4, 0.6)},
+	{"name": "shelf", "x": 3000.0, "y": 250.0, "w": 220.0, "h": 100.0, "color": Color(0.4, 0.28, 0.18)},
 ]
 
 # Which object each anomaly is shown on in the Hints menu pictures.
 const PREVIEW_TARGET := {
 	"missing": "poster",
 	"recolor_strong": "window",
-	"extra_object": "lamp",
+	"extra_object": "plant",
 	"moved_clear": "frame",
 	"resized": "clock",
 	"color_shift_small": "poster",

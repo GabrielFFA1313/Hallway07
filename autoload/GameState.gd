@@ -5,7 +5,7 @@ const SAVE_PATH := "user://save.cfg"   # private folder on the phone
 const TOTAL_HALLS := 7
 const ANOMALY_CHANCE := 0.6         # chance that a hall (1-7) 
 const MAX_NORMAL_IN_A_ROW := 2         # after this many normal halls in a row, the next one gets an anomaly
-const DEBUG_FORCE := "rug_bloodprints"
+const DEBUG_FORCE := "shelf_sad"
 
 # Every anomaly the game can create, with the text shown in hints.
 const ANOMALIES := {
@@ -19,15 +19,19 @@ const ANOMALIES := {
 	"frame_ritual": {"name": "Hill Ritual", "hint": "There is a ritual happening on a hill", "object": "frame", "texture": "frame_ritual", "tier": 3},
 	"rug_solidcolor": {"name": "Rug", "hint": "The rug became only one color", "object": "rug", "texture": "rug_solidcolor", "tier": 1},
 	"rug_bloodprints": {"name": "Bloodprints", "hint": "Did you not notice the prints that you walked by?", "object": "rug", "texture": "rug_bloodyprints", "tier": 2},
+	"plant_eyes": {"name": "Plant Creature", "hint": "Apparently it wasn't a normal plant", "object": "plant", "texture": "plant_eyes", "tier": 3},
+	"plant_dead": {"name": "Dried Plants", "hint": "The pot of plant have dried up", "object": "plant", "texture": "plant_dead", "tier": 1},
+	"painting_shirt": {"name": "Shirt Change", "hint": "A certain person shouldn't be able to change his shirt", "object": "painting", "texture": "painting_shirt", "tier": 2},
+	"painting_tie": {"name": "Tie Change", "hint": "A certain person shouldn't be able to change his tie", "object": "painting", "texture": "painting_tie", "tier": 3},
+	"vase_broken": {"name": "Broken Vase", "hint": "The vase seems to be broken in bits", "object": "vase", "texture": "vase_broken", "tier": 3},
+	"vase_swap": {"name": "Wrong Vase", "hint": "There is something wrong with its vase", "object": "vase", "texture": "vase_swap", "tier": 3},
+	"shelf_nothing": {"name": "Empty Shelf", "hint": "There supposed to be items on the shelf", "object": "shelf", "texture": "shelf_nothing", "tier": 2},
+	"shelf_sad": {"name": "Sad Drawing", "hint": "The drawing is depressed ", "object": "shelf", "texture": "shelf_sad", "tier": 3},
 	"missing": {"name": "Missing object", "hint": "Something that was in the hallway had vanished."},
-	"recolor_strong": {"name": "Strong color change", "hint": "An object had turned a completely different color."},
 	"extra_object": {"name": "Extra object", "hint": "There was one more object than before."},
 	"moved_clear": {"name": "Moved object", "hint": "An object had been moved a long way from its spot."},
 	"resized": {"name": "Resized object", "hint": "An object looked bigger than it should."},
-	"color_shift_small": {"name": "Faded color", "hint": "An object's color was slightly off."},
-	"position_shift_small": {"name": "Nudged object", "hint": "An object had shifted just a little."},
 	"tilt": {"name": "Tilted object", "hint": "An object was hanging at a slight angle."},
-	"hue_tiny": {"name": "Tiny color change", "hint": "An object's color had changed almost unnoticeably."},
 }
 
 var mode: String = "offline"          # "offline" or "online" (online comes in Phase 5)

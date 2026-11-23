@@ -1,3 +1,6 @@
-res://scenes/ui/MainMenu.tscn
+res://autoload/Sound.gd
+res://scripts/Hall.gd
 res://scripts/HallBuilder.gd
+res://scripts/Tutorial.gd
+res://scenes/ui/MainMenu.tscn
 res://autoload/GameState.gd

@@ -24,15 +24,10 @@ const LAYOUT := [
 # Which object each anomaly is shown on in the Hints menu pictures.
 const PREVIEW_TARGET := {
 	"missing": "poster",
-	"recolor_strong": "window",
 	"extra_object": "plant",
 	"moved_clear": "frame",
 	"resized": "clock",
-	"color_shift_small": "poster",
-	"position_shift_small": "frame",
 	"tilt": "window",
-	"hue_tiny": "plant",
-	"detail_change": "clock",
 }
 
 
@@ -58,14 +53,14 @@ static func add_background(parent: Node) -> void:
 	parent.add_child(ceiling)
 
 # Adds every object of the normal hallway. If anomaly_id is not "", it is applied to the
-# object at index target_index. sign (+1 or -1) is the direction used by the moving anomalies.
-static func add_objects(parent: Node, anomaly_id: String, target_index: int, sign: float) -> void:
+# object at index target_index. dir_sign (+1 or -1) is the direction used by the moving anomalies.
+static func add_objects(parent: Node, anomaly_id: String, target_index: int, dir_sign: float) -> void:
 	for i in LAYOUT.size():
 		var def: Dictionary = LAYOUT[i]
 		var obj := make_object(def)
 		parent.add_child(obj)
 		if anomaly_id != "" and i == target_index:
-			apply_anomaly(parent, anomaly_id, obj, def, sign)
+			apply_anomaly(parent, anomaly_id, obj, def, dir_sign)
 
 
 static func make_object(def: Dictionary) -> ColorRect:
@@ -75,51 +70,30 @@ static func make_object(def: Dictionary) -> ColorRect:
 	obj.position = Vector2(def["x"], def["y"])
 	obj.size = Vector2(def["w"], def["h"])
 	obj.pivot_offset = obj.size / 2.0
-	var detail := ColorRect.new()   # small detail on every object (used by "detail_change")
-	detail.name = "Detail"
-	detail.color = obj.color.lightened(0.35)
-	detail.position = obj.size * 0.3
-	detail.size = obj.size * 0.25
-	obj.add_child(detail)
 	set_art(obj, def["name"])
 	return obj
 
 
-static func apply_anomaly(parent: Node, id: String, obj: ColorRect, def: Dictionary, sign: float) -> void:
+static func apply_anomaly(parent: Node, id: String, obj: ColorRect, def: Dictionary, dir_sign: float) -> void:
 	match id:
 		"missing":
 			obj.visible = false
-		"recolor_strong":
-			obj.color = shift_hue(obj.color, 0.5)
 		"extra_object":
 			var extra := make_object(def)
 			extra.name = str(def["name"]) + "_extra"
 			extra.position.x += 260.0
 			parent.add_child(extra)
 		"moved_clear":
-			obj.position.x += 160.0 * sign
+			obj.position.x += 160.0 * dir_sign
 		"resized":
 			obj.scale = Vector2(1.4, 1.4)
-		"color_shift_small":
-			obj.color = shift_hue(obj.color, 0.10)
-		"position_shift_small":
-			obj.position.x += 28.0 * sign
 		"tilt":
 			obj.rotation_degrees = 8.0
-		"hue_tiny":
-			obj.color = shift_hue(obj.color, 0.04)
-		"detail_change":
-			var d: ColorRect = obj.get_node("Detail")
-			d.position += Vector2(12, 8)
 		_:
 			var info: Dictionary = GameState.ANOMALIES.get(id, {})
 			var tex_name: String = info.get("texture", "")
 			if not set_art(obj, tex_name):
 				push_warning("Missing art for anomaly '%s': res://assets/art/objects/%s.png" % [id, tex_name])
-
-static func shift_hue(c: Color, amount: float) -> Color:
-	return Color.from_hsv(fposmod(c.h + amount, 1.0), c.s, c.v)
-
 
 # A small picture of the hallway around the object an anomaly affects.
 # changed = false shows the normal hallway, changed = true shows it with the anomaly.
@@ -169,5 +143,4 @@ static func set_art(obj: ColorRect, tex_name: String, verbose := false) -> bool:
 		obj.add_child(art)
 	art.texture = load(path)
 	obj.color = Color(0, 0, 0, 0)
-	obj.get_node("Detail").visible = false
 	return true

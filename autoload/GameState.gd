@@ -5,7 +5,7 @@ const SAVE_PATH := "user://save.cfg"   # private folder on the phone
 const TOTAL_HALLS := 7
 const ANOMALY_CHANCE := 0.6         # chance that a hall (1-7) 
 const MAX_NORMAL_IN_A_ROW := 2         # after this many normal halls in a row, the next one gets an anomaly
-const DEBUG_FORCE := "shelf_sad"
+const DEBUG_FORCE := ""
 
 # Every anomaly the game can create, with the text shown in hints.
 const ANOMALIES := {
@@ -78,15 +78,13 @@ func tier_for_hall(hall: int) -> int:
 func pool_for_hall(hall: int) -> Array:
 	var tier := tier_for_hall(hall)
 	var pool: Array = []
-	match tier:
+	match tier:   # generic anomalies (no art needed); every id here must be in ANOMALIES
 		1:
-			pool = ["missing", "recolor_strong"]
+			pool = ["missing"]
 		2:
 			pool = ["extra_object", "moved_clear", "resized"]
 		3:
-			pool = ["color_shift_small", "position_shift_small", "tilt"]
-		_:
-			pool = ["hue_tiny", "detail_change"]
+			pool = ["tilt"]
 	for id in ANOMALIES:   # add every art anomaly that belongs to this tier
 		if ANOMALIES[id].get("tier", 0) == tier:
 			pool.append(id)
@@ -183,6 +181,7 @@ func load_progress() -> void:
 	if cfg.load(SAVE_PATH) == OK:
 		best_hall = cfg.get_value("progress", "best_hall", 0)
 		discovered = cfg.get_value("progress", "discovered", [])
+		discovered = discovered.filter(func(id): return ANOMALIES.has(id))   # drop removed anomalies from old saves
 		sound_on = cfg.get_value("settings", "sound_on", true)
 
 

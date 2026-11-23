@@ -1,0 +1,12 @@
+Art credits for Hallway 07
+==========================
+
+objects/player_walk.png
+  "animationwalk" (walk_right_sprite.png) by Enix12
+  https://enix12.itch.io/animation-run
+  License: free to use in personal and commercial projects, attribution appreciated but not required.
+  Edit: the 8 frames (stacked vertically in the original) were cropped to 248 x 440 each and
+  placed side by side in one strip. The drawing faces left (despite the file name);
+  walking right is the same strip mirrored in code.
+
+All other art in this folder is original work for this game.

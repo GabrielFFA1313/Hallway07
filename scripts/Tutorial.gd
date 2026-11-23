@@ -18,8 +18,9 @@ const ART := "res://assets/art/"
 const EXAMPLE_NORMAL := "objects/lamp"
 const EXAMPLE_CHANGED := "objects/lamp_red"
 const LAMP_SIZE := Vector2(60, 390)          # lamp.png is 80 x 520, kept in proportion
-const PLAYER_COLOR := Color(0.75, 0.75, 0.8)  # same as the player in Hall.gd
-const FRIEND_COLOR := Color(0.45, 0.65, 0.95)
+const FRIEND_TINT := Color(0.5, 0.85, 0.45)  # tints the (white) player sprite for the online friend
+const FRIEND_COLOR := FRIEND_TINT            # label color that matches the tinted sprite
+const WALK_FPS := 10.0                       # walk-cycle frames per second in the tutorial
 const GOOD := Color(0.35, 0.85, 0.4)
 const BAD := Color(0.95, 0.3, 0.3)
 const GOLD := Color(0.95, 0.85, 0.55)
@@ -36,6 +37,7 @@ const PAGES := [
 ]
 
 var page := 0
+var figures: Array = []   # [{body, last_x, t, right}] players on the current page, animated in _process
 var caption: Label
 var stage: Control
 var dots: HBoxContainer
@@ -90,10 +92,33 @@ func _show_page() -> void:
 	for i in dots.get_child_count():
 		var d: ColorRect = dots.get_child(i)
 		d.color = GOLD if i == page else Color(0.3, 0.3, 0.35)
+	figures.clear()
 	for child in stage.get_children():
 		stage.remove_child(child)   # remove now, so the new page never overlaps the old one
 		child.queue_free()          # its tweens stop with it
 	call(p["build"], stage)
+
+
+# Figures are moved by tweens; this plays the walk cycle while one moves and the standing
+# frame when it stops, facing the way it last walked.
+func _process(delta: float) -> void:
+	for f in figures:
+		var body: Control = f["body"]
+		if not is_instance_valid(body):
+			continue
+		var dx: float = body.position.x - f["last_x"]
+		f["last_x"] = body.position.x
+		if absf(dx) > 80.0:   # jumped back to the start of the loop: stand, facing right
+			f["right"] = true
+			f["t"] = 0.0
+			HallBuilder.set_player_pose(body, -1, true)
+		elif absf(dx) > 0.01:
+			f["right"] = dx > 0.0
+			f["t"] += delta * WALK_FPS
+			HallBuilder.set_player_pose(body, floori(f["t"]), f["right"])
+		else:
+			f["t"] = 0.0
+			HallBuilder.set_player_pose(body, -1, f["right"])
 
 
 func _on_prev() -> void:
@@ -149,7 +174,7 @@ func _page_study(s: Control) -> void:
 	var glow := ColorRect.new()   # a soft light in front of the player = "look around"
 	glow.color = Color(1, 0.95, 0.7, 0.12)
 	glow.size = Vector2(520, 560)
-	glow.position = Vector2(22 - 260, 110 - 560)
+	glow.position = Vector2(fig.size.x / 2.0 - 260, fig.size.y - 560)
 	glow.show_behind_parent = true
 	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fig.add_child(glow)
@@ -371,7 +396,7 @@ func _page_extra(s: Control) -> void:
 	for w in [w1, w2]:
 		_door(w, lane_w - 90, "7", GOOD, 120)
 	var you := _figure(w1, 150)
-	var friend := _figure(w2, 150, FRIEND_COLOR)
+	var friend := _figure(w2, 150, FRIEND_TINT)
 	_text(w1, "YOU", Vector2(60, 120), 90)
 	_text(w2, "FRIEND", Vector2(60, 120), 90, FRIEND_COLOR)
 	var win := _text(w1, "WIN!", Vector2(lane_w - 760, 200), 160, GOLD, 500)
@@ -480,10 +505,12 @@ func _door(world: Control, x: float, label := "", color := Color.WHITE, font_siz
 		_text(world, label, Vector2(x - 100, FLOOR_Y - 380 - (font_size - 56)), font_size, color, 200)
 
 
-# The player: the same rectangle as in Hall.gd. x is the center.
-func _figure(world: Control, x: float, color := PLAYER_COLOR) -> ColorRect:
-	var body := _rect(world, color, Vector2.ZERO, Vector2(44, 110))
+# The player, exactly as in the game (HallBuilder.make_player). x is the center.
+func _figure(world: Control, x: float, tint := Color.WHITE) -> Control:
+	var body := HallBuilder.make_player(tint)
+	world.add_child(body)
 	_place(body, x)
+	figures.append({"body": body, "last_x": body.position.x, "t": 0.0, "right": true})
 	return body
 
 

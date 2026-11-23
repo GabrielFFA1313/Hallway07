@@ -23,6 +23,9 @@ const BOOK_RANGE := 170.0          # how close the player must be to see its tex
 var hall_number: int = 0
 var anomaly_id: String = ""
 var player: Node2D
+var player_body: Control   # the sprite inside player (walk-cycle animation)
+var walk_time := 0.0       # grows while walking; one step = PI
+var facing_right := true
 var finished := false
 var bubble: Control   # the text bubble above the book
 var hud_goal: Label
@@ -60,6 +63,7 @@ func _process(delta: float) -> void:
 	if Input.is_action_pressed("sprint"):
 		speed *= SPRINT_MULTIPLIER
 	player.position.x = clampf(player.position.x + dir * speed * delta, LEFT_DOOR_X, RIGHT_DOOR_X)
+	_animate(dir, speed / WALK_SPEED, delta)
 
 	if player.position.x >= RIGHT_DOOR_X - 20.0:
 		_decide(false)      # player says: no anomaly
@@ -186,14 +190,12 @@ func _random_sign() -> float:
 
 func _build_player() -> void:
 	player = Node2D.new()
-	player.position = Vector2(START_X, FLOOR_Y - 110.0)
-	var body := ColorRect.new()
-	body.color = Color(0.75, 0.75, 0.8)
-	body.size = Vector2(44, 110)
-	body.position = Vector2(-22, 0)
-	player.add_child(body)
+	player.position = Vector2(START_X, FLOOR_Y - HallBuilder.PLAYER_SIZE.y)
+	player_body = HallBuilder.make_player()
+	player_body.position = Vector2(-HallBuilder.PLAYER_SIZE.x / 2.0, 0)
+	player.add_child(player_body)
 	var cam := Camera2D.new()
-	cam.position = Vector2(0, -90)
+	cam.position = Vector2(0, HallBuilder.PLAYER_SIZE.y - 200.0)   # same view as before the sprite
 	cam.limit_left = 0
 	cam.limit_right = int(HALL_WIDTH)
 	cam.limit_top = 0
@@ -201,6 +203,18 @@ func _build_player() -> void:
 	player.add_child(cam)
 	add_child(player)
 	cam.make_current()
+
+
+# Walk-cycle animation. The 8 frames hold 2 steps, so each step (PI of walk_time) is
+# 4 frames. Faster when running.
+func _animate(dir: float, pace: float, delta: float) -> void:
+	if dir != 0.0:
+		facing_right = dir > 0.0
+		walk_time += delta * 7.5 * (1.7 if pace > 1.0 else 1.0)   # ~0.42 s per step, ~0.25 s running
+		HallBuilder.set_player_pose(player_body, floori(walk_time / PI * 4.0), facing_right)
+	else:
+		walk_time = 0.0
+		HallBuilder.set_player_pose(player_body, -1, facing_right)
 
 
 # ---------- HUD and touch buttons ----------

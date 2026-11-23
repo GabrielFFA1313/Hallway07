@@ -7,6 +7,14 @@ const HALL_WIDTH := 3400
 const FLOOR_Y := 560.0
 const WALL_COLOR := Color(0.11, 0.11, 0.14)
 const FLOOR_COLOR := Color(0.06, 0.06, 0.08)
+# Player walk cycle: 8 frames side by side, each 248 x 440 (drawn at 2x).
+# Source: "animationwalk" by Enix12 (see assets/art/CREDITS.txt).
+const PLAYER_SHEET := "res://assets/art/objects/player_walk.png"
+const PLAYER_FRAMES := 8
+const PLAYER_FRAME_PX := Vector2(248, 440)
+const PLAYER_IDLE_FRAME := 7             # legs together = standing still
+const PLAYER_SIZE := Vector2(124, 220)   # size in the game (half of the drawing)
+const PLAYER_ART_FACES_RIGHT := false    # the sheet is named "walk_right" but the drawing faces left
 
 # The normal hallway. Hall 0 shows exactly this; other halls change at most one thing.
 const LAYOUT := [
@@ -94,6 +102,42 @@ static func apply_anomaly(parent: Node, id: String, obj: ColorRect, def: Diction
 			var tex_name: String = info.get("texture", "")
 			if not set_art(obj, tex_name):
 				push_warning("Missing art for anomaly '%s': res://assets/art/objects/%s.png" % [id, tex_name])
+
+# The player, used by Hall.gd and Tutorial.gd. Shows the walk-cycle sprite (standing frame),
+# or a plain box if the art is missing. Its top-left is (0, 0) and its feet are at
+# PLAYER_SIZE.y, so place it with position = (x - PLAYER_SIZE.x / 2, FLOOR_Y - PLAYER_SIZE.y).
+# tint recolors it (online friend). Animate it with set_player_pose().
+static func make_player(tint := Color.WHITE) -> Control:
+	var body: Control
+	if ResourceLoader.exists(PLAYER_SHEET):
+		var frame := AtlasTexture.new()
+		frame.atlas = load(PLAYER_SHEET)
+		var art := TextureRect.new()
+		art.texture = frame
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_SCALE
+		body = art
+		set_player_pose(body, -1, true)
+	else:
+		var box := ColorRect.new()
+		box.color = Color(0.75, 0.75, 0.8)
+		body = box
+	body.size = PLAYER_SIZE
+	body.modulate = tint
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return body
+
+
+# frame = 0..PLAYER_FRAMES-1 while walking, or -1 for standing still. facing_right = false mirrors it.
+static func set_player_pose(body: Control, frame: int, facing_right: bool) -> void:
+	if not (body is TextureRect and body.texture is AtlasTexture):
+		return   # plain box: nothing to animate
+	var f := PLAYER_IDLE_FRAME if frame < 0 else posmod(frame, PLAYER_FRAMES)
+	var atlas: AtlasTexture = body.texture
+	atlas.region = Rect2(Vector2(f * PLAYER_FRAME_PX.x, 0), PLAYER_FRAME_PX)
+	body.flip_h = facing_right != PLAYER_ART_FACES_RIGHT   # mirror when the art faces the other way
+
+
 
 # A small picture of the hallway around the object an anomaly affects.
 # changed = false shows the normal hallway, changed = true shows it with the anomaly.

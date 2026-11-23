@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 GameState="*uid://dplyi3pykmdx0"
 Net="*uid://cvmb0imb5kbwr"
+Sound="*res://autoload/Sound.gd"
 
 [display]
 

@@ -241,6 +241,7 @@ func make_button(text: String, on_press: Callable = Callable()) -> Button:
 	b.custom_minimum_size = Vector2(420, 90)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.add_theme_font_size_override("font_size", 40)
+	b.pressed.connect(Sound.click.bind(text in ["Back", "Menu"]))   # click before the scene changes
 	if on_press.is_valid():
 		b.pressed.connect(on_press)
 	return b

@@ -73,6 +73,7 @@ func _process(delta: float) -> void:
 
 func _decide(said_anomaly: bool) -> void:
 	finished = true
+	Sound.door_creak()
 	var has_anomaly := anomaly_id != ""
 	if said_anomaly == has_anomaly:
 		var won := GameState.on_correct(hall_number, anomaly_id)
@@ -205,12 +206,15 @@ func _build_player() -> void:
 	cam.make_current()
 
 
-# Walk-cycle animation. The 8 frames hold 2 steps, so each step (PI of walk_time) is
-# 4 frames. Faster when running.
+# Walk-cycle animation. The 8 frames hold 2 steps, so each step is 4 frames; a footstep
+# sound plays each time a foot lands (every PI of walk_time). Faster when running.
 func _animate(dir: float, pace: float, delta: float) -> void:
 	if dir != 0.0:
 		facing_right = dir > 0.0
+		var before := floori(walk_time / PI)
 		walk_time += delta * 7.5 * (1.7 if pace > 1.0 else 1.0)   # ~0.42 s per step, ~0.25 s running
+		if floori(walk_time / PI) != before:
+			Sound.step()
 		HallBuilder.set_player_pose(player_body, floori(walk_time / PI * 4.0), facing_right)
 	else:
 		walk_time = 0.0
@@ -238,6 +242,7 @@ func _build_hud() -> void:
 	hud_menu.text = "Menu"
 	hud_menu.custom_minimum_size = Vector2(150, 70)
 	hud_menu.add_theme_font_size_override("font_size", 32)
+	hud_menu.pressed.connect(Sound.click.bind(true))
 	hud_menu.pressed.connect(_on_menu_pressed)
 	hud.add_child(hud_menu)
 

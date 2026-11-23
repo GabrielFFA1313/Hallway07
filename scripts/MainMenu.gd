@@ -18,6 +18,28 @@ func _ready() -> void:
 	box.add_child(GameState.make_button("How to Play", _on_tutorial))
 	box.add_child(GameState.make_button("Hints", _on_hints))
 	box.add_child(GameState.make_button("Reset saved data", _on_reset))
+	_add_sound_toggle()
+
+
+# Small "Sound: ON / OFF" button in the top-right corner (saved, applies to the whole game).
+func _add_sound_toggle() -> void:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(230, 70)
+	b.add_theme_font_size_override("font_size", 30)
+	b.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	b.offset_left = -260
+	b.offset_top = 24
+	b.offset_right = -30
+	b.text = _sound_text()
+	b.pressed.connect(func():
+		Sound.toggle()
+		Sound.click()   # heard only when sound was just turned on
+		b.text = _sound_text())
+	add_child(b)
+
+
+func _sound_text() -> String:
+	return "Sound: ON" if GameState.sound_on else "Sound: OFF"
 
 
 func _on_offline() -> void:

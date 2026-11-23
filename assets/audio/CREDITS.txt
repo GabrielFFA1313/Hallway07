@@ -1,0 +1,22 @@
+Sound credits for Hallway 07
+============================
+
+ambient_horror.ogg
+  "Ambient Horror 7" from "Ambient Horror Sound Pack (10 Loops)" by Living VideoGame Music Composer
+  https://livinggameaudio.itch.io/ambient-horror-sound-pack
+  License: free to use, no credit required (credit appreciated: LivingGameAudio, IG @livinggameaudio)
+  Edit: converted from Opus to OGG Vorbis, loudness normalised.
+
+step_1.ogg ... step_4.ogg, door_creak.ogg
+  "Concrete Footsteps" (1) and (2), "Creaking Door" (1) from "Free Horror SFX" by Liminal Games
+  https://liminal-space-dev.itch.io/free-horror-sfx-sounds
+  License: use in commercial and free projects, may be modified, no attribution required,
+  do not redistribute or resell the pack itself. (The pack is marked as AI-assisted.)
+  Edit: single steps cut out of the 8-second walking recordings, silence trimmed,
+  peak normalised, converted to mono OGG Vorbis.
+
+ui_click.ogg, ui_back.ogg
+  confirm_style_1_001 and back_style_1_001 from "Interface SFX Pack 1" by ObsydianX
+  https://obsydianx.itch.io/interface-sfx-pack-1
+  License: CC0
+  Edit: silent tail removed.

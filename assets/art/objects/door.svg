@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="620" viewBox="0 0 200 620">
+  <!-- Hand-drawn style wooden door (game size 100 x 310). Knob on the right; flip_h for the left side. -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- frame -->
+    <path d="M5 9 Q60 4 100 6 T195 8 L196 620 L4 620 Q6 300 5 9 Z" fill="#2b1a10" stroke="#000" stroke-width="5"/>
+    <!-- light leaking under the door -->
+    <path d="M24 604 L176 604 L182 618 L18 618 Z" fill="#f2d27c" opacity="0.85"/>
+    <!-- door leaf -->
+    <path d="M23 25 Q100 21 177 24 Q179 310 176 604 Q100 607 24 604 Q21 310 23 25 Z" fill="#6e4628" stroke="#000" stroke-width="4"/>
+    <!-- wood grain -->
+    <g fill="none" stroke="#4f301a" stroke-width="2">
+      <path d="M34 40 Q38 200 33 590"/>
+      <path d="M165 45 Q161 250 166 590"/>
+    </g>
+    <!-- upper panel -->
+    <path d="M44 58 Q100 55 157 58 Q159 170 156 280 Q100 283 45 280 Q42 170 44 58 Z" fill="#5a371e" stroke="#1a0f08" stroke-width="3.5"/>
+    <path d="M54 68 L146 68 L146 270 L54 270 Z" fill="none" stroke="#7d5232" stroke-width="2.5"/>
+    <!-- lower panel -->
+    <path d="M44 340 Q100 337 157 340 Q159 455 156 572 Q100 575 45 572 Q42 455 44 340 Z" fill="#5a371e" stroke="#1a0f08" stroke-width="3.5"/>
+    <path d="M54 350 L146 350 L146 562 L54 562 Z" fill="none" stroke="#7d5232" stroke-width="2.5"/>
+    <!-- knob plate, knob and keyhole -->
+    <path d="M143 296 Q152 294 160 296 L161 362 Q152 364 143 362 Z" fill="#a8823a" stroke="#000" stroke-width="3"/>
+    <circle cx="152" cy="318" r="11" fill="#d8b153" stroke="#000" stroke-width="3"/>
+    <ellipse cx="148" cy="314" rx="3.5" ry="2.5" fill="#fff6d0"/>
+    <path d="M152 340 a3.5 3.5 0 1 1 0.1 0 L155 352 L149 352 Z" fill="#000"/>
+  </g>
+</svg>

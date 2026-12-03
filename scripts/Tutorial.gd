@@ -297,8 +297,7 @@ func _page_book(s: Control) -> void:
 	var sz := Vector2(800, 380)
 	var world := _mini_hall(s, Vector2(150, 10), sz)
 	var book_x := 1050.0
-	_rect(world, Color(0.3, 0.2, 0.12), Vector2(book_x - 70, FLOOR_Y - 90), Vector2(140, 90))   # table
-	_rect(world, Color(0.55, 0.08, 0.08), Vector2(book_x - 30, FLOOR_Y - 118), Vector2(60, 28))  # book
+	world.add_child(HallBuilder.make_book_table(book_x))   # table with the open book
 	_text(world, "?", Vector2(book_x - 30, FLOOR_Y - 190), 56, Color.WHITE, 60)
 	_text(world, "HALL 0", Vector2(200, 90), 80)
 
@@ -499,8 +498,7 @@ func _text(parent: Control, t: String, pos: Vector2, font_size: int, color := Co
 
 # A door like the ones in Hall.gd, with an optional label above it.
 func _door(world: Control, x: float, label := "", color := Color.WHITE, font_size := 56) -> void:
-	_rect(world, Color(0.2, 0.12, 0.08), Vector2(x - 40, FLOOR_Y - 300), Vector2(80, 300))
-	_rect(world, Color(0.75, 0.6, 0.3), Vector2(x + 20, FLOOR_Y - 160), Vector2(10, 10))   # knob
+	world.add_child(HallBuilder.make_door(x))
 	if label != "":
 		_text(world, label, Vector2(x - 100, FLOOR_Y - 380 - (font_size - 56)), font_size, color, 200)
 

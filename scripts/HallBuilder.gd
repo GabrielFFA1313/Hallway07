@@ -15,11 +15,15 @@ const PLAYER_FRAME_PX := Vector2(248, 440)
 const PLAYER_IDLE_FRAME := 7             # legs together = standing still
 const PLAYER_SIZE := Vector2(124, 220)   # size in the game (half of the drawing)
 const PLAYER_ART_FACES_RIGHT := false    # the sheet is named "walk_right" but the drawing faces left
+const DOOR_ART := "res://assets/art/objects/door.svg"
+const DOOR_SIZE := Vector2(100, 310)     # door with its frame (door.svg is drawn at 2x)
+const BOOK_ART := "res://assets/art/objects/book.svg"
+const BOOK_SIZE := Vector2(140, 118)     # table + open book + candle (book.svg is drawn at 2x)
 
 # The normal hallway. Hall 0 shows exactly this; other halls change at most one thing.
 const LAYOUT := [
-	{"name": "poster", "x": 450.0, "y": 180.0, "w": 140.0, "h": 200.0, "color": Color(0.6, 0.15, 0.15)},
-	{"name": "window", "x": 900.0, "y": 200.0, "w": 200.0, "h": 220.0, "color": Color(0.2, 0.35, 0.6)},
+	{"name": "poster", "x": 450.0
+		{"name": "window", "x": 900.0, "y": 200.0, "w": 200.0, "h": 220.0, "color": Color(0.2, 0.35, 0.6)},
 	{"name": "rug", "x": 1150.0, "y": 540.0, "w": 400.0, "h": 20.0, "color": Color(0.45, 0.2, 0.5)},
 	{"name": "clock", "x": 1350.0, "y": 130.0, "w": 90.0, "h": 90.0, "color": Color(0.8, 0.7, 0.2)},
 	{"name": "frame", "x": 1700.0, "y": 180.0, "w": 170.0, "h": 130.0, "color": Color(0.5, 0.3, 0.15)},
@@ -137,6 +141,38 @@ static func set_player_pose(body: Control, frame: int, facing_right: bool) -> vo
 	atlas.region = Rect2(Vector2(f * PLAYER_FRAME_PX.x, 0), PLAYER_FRAME_PX)
 	body.flip_h = facing_right != PLAYER_ART_FACES_RIGHT   # mirror when the art faces the other way
 
+# A door standing on the floor, centered on x. knob_on_left mirrors it (so the knob faces
+# the middle of the hall). Falls back to a plain box if the art is missing.
+static func make_door(x: float, knob_on_left := false) -> Control:
+	var door := _make_art(DOOR_ART, DOOR_SIZE, Color(0.2, 0.12, 0.08))
+	door.position = Vector2(x - DOOR_SIZE.x / 2.0, FLOOR_Y - DOOR_SIZE.y)
+	if door is TextureRect:
+		door.flip_h = knob_on_left
+	return door
+
+
+# The hint table with the open book on it, standing on the floor, centered on x.
+static func make_book_table(x: float) -> Control:
+	var table := _make_art(BOOK_ART, BOOK_SIZE, Color(0.3, 0.2, 0.12))
+	table.position = Vector2(x - BOOK_SIZE.x / 2.0, FLOOR_Y - BOOK_SIZE.y)
+	return table
+
+
+static func _make_art(path: String, sz: Vector2, fallback: Color) -> Control:
+	var node: Control
+	if ResourceLoader.exists(path):
+		var art := TextureRect.new()
+		art.texture = load(path)
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_SCALE
+		node = art
+	else:
+		var box := ColorRect.new()
+		box.color = fallback
+		node = box
+	node.size = sz
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return node
 
 
 # A small picture of the hallway around the object an anomaly affects.

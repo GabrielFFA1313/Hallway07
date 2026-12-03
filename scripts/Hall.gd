@@ -127,16 +127,7 @@ func _build_background() -> void:
 # A table with a book, in every hall (part of the normal hallway, never an anomaly).
 # Walk close to it and a text bubble shows the hint about your last wrong decision.
 func _build_book() -> void:
-	var table := ColorRect.new()
-	table.color = Color(0.3, 0.2, 0.12)
-	table.position = Vector2(BOOK_X - 70.0, FLOOR_Y - 90.0)
-	table.size = Vector2(140, 90)
-	add_child(table)
-	var book := ColorRect.new()
-	book.color = Color(0.55, 0.08, 0.08)
-	book.position = Vector2(BOOK_X - 30.0, FLOOR_Y - 118.0)
-	book.size = Vector2(60, 28)
-	add_child(book)
+	add_child(HallBuilder.make_book_table(BOOK_X))
 	var mark := Label.new()
 	mark.text = "?"
 	mark.position = Vector2(BOOK_X - 8.0, FLOOR_Y - 170.0)
@@ -161,11 +152,7 @@ func _build_book() -> void:
 
 
 func _add_door(x: float, text: String) -> void:
-	var door := ColorRect.new()
-	door.color = Color(0.2, 0.12, 0.08)
-	door.position = Vector2(x - 40.0, FLOOR_Y - 300.0)
-	door.size = Vector2(80, 300)
-	add_child(door)
+	add_child(HallBuilder.make_door(x, x < HALL_WIDTH / 2.0))   # knob faces the hall
 	var lbl := Label.new()
 	lbl.text = text
 	lbl.position = Vector2(x - 40.0, FLOOR_Y - 340.0)

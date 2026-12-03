@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="236" viewBox="0 0 280 236">
+  <!-- Hand-drawn style table with an open book and a candle (game size 140 x 118). -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- candle glow -->
+    <circle cx="236" cy="11" r="11" fill="#ffd96a" opacity="0.35"/>
+    <!-- legs -->
+    <path d="M18 96 L38 96 L36 234 L20 234 Z" fill="#4f301a" stroke="#000" stroke-width="4"/>
+    <path d="M242 96 L262 96 L260 234 L244 234 Z" fill="#4f301a" stroke="#000" stroke-width="4"/>
+    <!-- apron with a drawer -->
+    <path d="M10 78 L270 78 L268 102 L12 102 Z" fill="#5a371e" stroke="#000" stroke-width="4"/>
+    <path d="M100 83 L180 83 L180 98 L100 98 Z" fill="#6e4628" stroke="#1a0f08" stroke-width="2.5"/>
+    <circle cx="140" cy="90.5" r="3" fill="#d8b153" stroke="#000" stroke-width="1.5"/>
+    <!-- table top -->
+    <path d="M2 58 Q140 54 278 58 L276 80 Q140 83 4 80 Z" fill="#7a4f2d" stroke="#000" stroke-width="4"/>
+    <path d="M20 68 Q80 66 120 69" fill="none" stroke="#5a371e" stroke-width="2"/>
+    <path d="M170 70 Q220 67 255 69" fill="none" stroke="#5a371e" stroke-width="2"/>
+    <!-- book: cover -->
+    <path d="M58 60 Q60 50 64 36 Q100 30 140 40 Q180 30 216 36 Q220 50 222 60 Q180 54 140 62 Q100 54 58 60 Z" fill="#7a1010" stroke="#000" stroke-width="4"/>
+    <!-- pages -->
+    <path d="M68 52 Q70 38 72 26 Q108 18 140 32 L140 56 Q106 44 68 52 Z" fill="#efe4c6" stroke="#000" stroke-width="3"/>
+    <path d="M212 52 Q210 38 208 26 Q172 18 140 32 L140 56 Q174 44 212 52 Z" fill="#efe4c6" stroke="#000" stroke-width="3"/>
+    <!-- scribbled text -->
+    <g fill="none" stroke="#6b5a45" stroke-width="2">
+      <path d="M82 32 Q100 27 128 34"/>
+      <path d="M80 38 Q102 33 130 40"/>
+      <path d="M79 44 Q96 40 114 44"/>
+      <path d="M152 34 Q178 27 198 32"/>
+      <path d="M150 40 Q176 33 200 38"/>
+      <path d="M166 44 Q184 40 201 44"/>
+    </g>
+    <!-- ribbon bookmark hanging over the edge -->
+    <path d="M140 56 L146 56 L147 86 L143 82 L139 87 Z" fill="#b51d1d" stroke="#000" stroke-width="2"/>
+    <!-- candle -->
+    <path d="M228 22 L244 22 L244 58 L228 58 Z" fill="#ece6d6" stroke="#000" stroke-width="3"/>
+    <path d="M228 24 Q232 30 231 36" fill="none" stroke="#cfc6b0" stroke-width="2.5"/>
+    <path d="M236 22 L236 16" stroke="#000" stroke-width="2"/>
+    <path d="M236 2 Q242 10 236 16 Q230 10 236 2 Z" fill="#ffb53a" stroke="#000" stroke-width="2"/>
+    <path d="M236 8 Q238 11 236 14 Q234 11 236 8 Z" fill="#fff2b0"/>
+  </g>
+</svg>
